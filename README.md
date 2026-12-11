@@ -1,12 +1,19 @@
 # Spending View
 
-Visualize personal spending for insights — entirely in the browser, from the
-CSV exports your card issuers already give you. No build step, no server, no
-dependencies; your transaction data never leaves the page.
+Drop in the CSV exports your card issuers already give you and get charts that
+show exactly where your money goes — which categories, which merchants, and how
+each one trends over time.
+
+Your transactions never leave your browser. There's no account, no upload, no
+server: parsing, math and rendering all happen on your machine, and everything
+is stored in your browser's localStorage.
+
+**[Try it →](https://spending-view-seven.vercel.app)** (click **Sample data** to
+explore without importing anything)
 
 ![Spending View](docs/screenshot.png)
 
-## Run it
+## Run it locally
 
 Open `index.html` in a browser, or serve the folder:
 
@@ -15,46 +22,37 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Click **Sample data** to explore with the bundled mock dataset, or **Load CSV
-files** (or drag & drop) to import your own exports.
+Click **Sample data** for the bundled mock dataset, or **Load CSV files** (or
+drag & drop) to import your own.
 
 ## Supported CSV formats
 
-Formats are detected automatically from the header row, and multiple files are
-merged into one view:
+Detected automatically from the header row; multiple files merge into one view.
 
 | Format | Columns |
 |---|---|
 | **Apple Card export** | `Transaction Date, Clearing Date, Description, Merchant, Category, Type, Amount (USD), Purchased By` |
 | **Generic card export** | `Transaction Date, Posted Date, Description, Amount, Card Last 4, Name on Card, Raw Merchant Name` |
 
-For the generic format (which has no category column) transaction types are
-inferred (payments, interest, fees, balance transfers, refunds) and purchases
-are auto-categorized by keyword rules — your overrides always win.
+The generic format has no category column, so transaction types are inferred
+(payments, interest, fees, balance transfers, refunds) and purchases are
+auto-categorized by keyword rules — your overrides always win.
 
-## Features
+## What you get
 
-- **Breakdowns by week, month, and year** — spending-over-time columns with a
-  configurable rolling average (3/6/12 months, 4/8/13/26 weeks), plus a
-  stacked category view and a top-merchants chart. Every chart has a table
-  view.
-- **Averages** — per-year, per-month, per-week and per-day averages over the
-  covered span, and a per-calendar-year table (partial years averaged over the
-  days they cover).
-- **Filtering** — date-range presets and custom ranges, transaction types
-  (payments and balance transfers excluded by default so charts show real
-  spending), categories, cards, sources, merchant labels, and free-text
-  search. Filters scope every chart, stat and table on the page.
-- **Merchant table** — every merchant with count, total, average and
-  first/last seen; sortable and searchable.
-- **Customization** (saved in your browser's localStorage):
-  - override any merchant's category;
-  - create your own categories and assign them;
-  - tag merchants with free-form labels and filter by them;
-  - exclude merchants from all charts and totals (reversible).
-- **Metadata panel** — everything else the CSVs carry: posting/clearing lag,
-  per-card charge totals, purchaser names, source category lists, and
-  locations parsed from Apple Card transaction descriptions.
+- **Spending over time** — by week, month or year, with a configurable rolling
+  average, a stacked category view and a top-merchants chart. Every chart has a
+  table view.
+- **Averages** — per year, month, week and day across the covered span, plus a
+  per-calendar-year table.
+- **Filters** that scope every chart, stat and table — date ranges, transaction
+  types (payments and transfers excluded by default), categories, cards,
+  sources, merchant labels and free-text search.
+- **Merchant table** — count, total, average and first/last seen per merchant.
+- **Customization**, saved locally: override a merchant's category, create your
+  own categories, tag merchants with labels, or exclude merchants entirely.
+- **Metadata panel** — posting lag, per-card totals, purchasers, source
+  categories, and locations parsed from Apple Card descriptions.
 
 ## Repository layout
 
@@ -73,16 +71,9 @@ data/*.csv            the same sample dataset as importable files
 scripts/generate-mock-data.mjs   deterministic mock-data generator
 ```
 
-The repository contains **only mock data** (fictional merchants, people and
-card numbers), regenerable with:
+No build step, no server, no dependencies. The repo contains **only mock data**
+(fictional merchants, people and card numbers), regenerable with:
 
 ```sh
 node scripts/generate-mock-data.mjs
 ```
-
-## Privacy
-
-Parsing, aggregation and rendering all happen client-side. Imported files and
-your customizations are persisted only to your browser's localStorage
-(**Clear data** removes the dataset; category overrides, labels and exclusions
-are kept separately).
